@@ -19,6 +19,18 @@ React 19, TypeScript and Tailwind CSS v4.
   drag to reorder (dnd-kit), delete on hover, clear completed in one click.
 - **Filters** — All / Active / Completed with live counts and a sliding
   segmented-control pill.
+- **Time tracking** — the pomodoro timer logs the work a task actually gets,
+  and a read-only badge in the row shows the running total. In interval mode
+  only the work phase counts; breaks and pauses produce no time.
+- **Manual entries** — log time by hand on the analytics screen, either
+  against an existing task or as a free-form note.
+- **Analytics** — a separate tab with today/week/month/all-time periods,
+  summary cards, an activity chart (daily buckets, monthly for long ranges),
+  top tasks by time and the full session log.
+- **Crash-safe journal** — the in-flight session is mirrored to disk every
+  15 seconds, so a restart recovers the time until the last heartbeat instead
+  of counting the downtime. Sessions are split at local midnight, so per-day
+  totals stay exact.
 - **Three-way theme** — system, light and dark, cycled from the toolbar and
   persisted; the OS preference is followed live in `system` mode.
 - **Persistent** — tasks, theme and window bounds survive restarts via
@@ -28,6 +40,17 @@ React 19, TypeScript and Tailwind CSS v4.
 - **Keyboard reordering** — focus the grip handle, press `Space` to lift the
   row, move it with the arrow keys and press `Space` again to drop it
   (`Escape` cancels).
+
+## Download
+
+Grab the latest build from the
+[releases page](https://github.com/oleggworobev-jpg/liquid-todo/releases/latest):
+
+- `Liquid Todo-Setup-<version>-x64.exe` — installer
+- `Liquid Todo-Portable-<version>-x64.exe` — no installation needed
+
+The builds are not code-signed, so Windows SmartScreen may warn on first run
+("More info" → "Run anyway").
 
 ## Getting started
 
@@ -53,8 +76,9 @@ electron/
 src/
   App.tsx        layout and wiring
   components/    TitleBar, TaskInput, TaskList, TaskItem, GlassCheckbox, …
-  hooks/         useTasks (CRUD + persistence), useTheme
-  lib/           storage bridge, task helpers
+                 FocusTimer, AnalyticsView, BarChart, ManualTimeSheet, …
+  hooks/         useTasks (CRUD + persistence), useTheme, useTracker (journal)
+  lib/           storage bridge, task helpers, time/day keys, analytics, history
   index.css      Tailwind theme tokens and the glass utilities
 build/           app icons for electron-builder
 preview/         reference screenshots
@@ -69,6 +93,13 @@ LocalStorage when the app is opened in a normal browser.
 
 dnd-kit owns the transform on each task row, so entrance/exit animations live
 on an inner card instead — otherwise the two would fight over `transform`.
+That card also collapses its own height, padding and bottom margin on exit, so
+removing rows never snaps the ones below; the row spacing therefore lives on
+the card rather than in the list's `gap`.
+
+There is no `trackedMs` on a task: the journal is the single source of truth,
+so the row badge and the analytics screen are computed from the same records
+and cannot drift apart.
 
 ## Scripts
 
