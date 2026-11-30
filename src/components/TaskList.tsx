@@ -103,7 +103,10 @@ export function TaskList({
             items={tasks.map((task) => task.id)}
             strategy={verticalListSortingStrategy}
           >
-            <motion.ul className="scrollbar-glass flex flex-col gap-2 overflow-y-auto px-1 pb-2" role="list">
+            {/* Row spacing is `mb-2` on each card (not `gap` on the list), so an
+                exiting row can collapse its margin along with its height
+                instead of leaving a gap behind. */}
+            <motion.ul className="scrollbar-glass flex flex-col overflow-y-auto px-1 pb-2" role="list">
               <AnimatePresence initial={false}>
                 {tasks.map((task) => (
                   <TaskItem

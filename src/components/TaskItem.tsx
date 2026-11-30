@@ -113,10 +113,31 @@ export function TaskItem({
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 26, scale: 0.96 }}
+        // Collapse the row on the way out: translate/scale would leave the
+        // element's height untouched, so the rows below would jump up in a
+        // single frame the moment it unmounts.
+        //
+        // The card is border-box, so `height: 0` still keeps its padding and
+        // border (~26px); draining those too lets the row reach true zero.
+        // The row's spacing lives in its own `marginBottom`, not the list's
+        // `gap`, so it can collapse here as well — see `TaskList`.
+        exit={
+          reduceMotion
+            ? { opacity: 0 }
+            : {
+                height: 0,
+                paddingTop: 0,
+                paddingBottom: 0,
+                borderTopWidth: 0,
+                borderBottomWidth: 0,
+                marginBottom: 0,
+                opacity: 0,
+                transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+              }
+        }
         transition={{ type: 'spring', stiffness: 430, damping: 34 }}
         className={[
-          'glass-soft glass-sheen group relative isolate flex items-start gap-2.5 rounded-2xl px-3 py-3',
+          'glass-soft glass-sheen group relative isolate mb-2 flex items-start gap-2.5 overflow-hidden rounded-2xl px-3 py-3',
           'transition-[background-color,box-shadow] duration-200',
           isDragging
             ? 'z-20 cursor-grabbing opacity-70'
