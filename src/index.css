@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by a `.dark` class on <html> so it works with our
+   manual switch and with the OS preference resolved in JS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Inter, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-glass: 28px;
+  --breakpoint-xs: 26rem;
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float-slow: float-slow 18s ease-in-out infinite;
+  --animate-float-slower: float-slow 26s ease-in-out infinite reverse;
+  --animate-pop-in: pop-in 0.35s var(--ease-spring) both;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -6%, 0) scale(1.12);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  html {
+    background: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color: #0b0b0f;
+    overflow: hidden;
+    /* The Electron window itself is transparent; the app paints its own
+       rounded glass surface, which gives us macOS-style rounded corners. */
+    background: transparent;
+    user-select: none;
+    cursor: default;
+  }
+
+  .dark body {
+    color: #f5f5f7;
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    body {
+      background: #e8ecf4;
+    }
+    .dark body {
+      background: #0b1020;
+    }
+  }
+
+  button {
+    font: inherit;
+    -webkit-app-region: no-drag;
+  }
+
+  input {
+    font: inherit;
+    -webkit-app-region: no-drag;
+  }
+
+  ::selection {
+    background: rgb(10 132 255 / 0.28);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities: the Liquid Glass toolbox                                 */
+/* ------------------------------------------------------------------ */
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* The main "frosted panel" used by cards, the toolbar and the app shell. */
+@utility glass {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.72) 0%,
+    rgb(255 255 255 / 0.42) 100%
+  );
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow:
+    0 1px 1px rgb(255 255 255 / 0.55) inset,
+    0 -1px 1px rgb(255 255 255 / 0.18) inset,
+    0 18px 40px -18px rgb(16 24 40 / 0.35),
+    0 2px 8px -4px rgb(16 24 40 / 0.18);
+}
+
+.dark .glass {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.13) 0%,
+    rgb(255 255 255 / 0.05) 100%
+  );
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow:
+    0 1px 1px rgb(255 255 255 / 0.14) inset,
+    0 -1px 1px rgb(0 0 0 / 0.35) inset,
+    0 24px 60px -20px rgb(0 0 0 / 0.75),
+    0 2px 10px -4px rgb(0 0 0 / 0.5);
+}
+
+/* Lighter variant for rows and chips. */
+@utility glass-soft {
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 8px 20px -14px rgb(16 24 40 / 0.4);
+}
+
+.dark .glass-soft {
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 10px 24px -16px rgb(0 0 0 / 0.8);
+}
+
+/* A thin, glossy highlight that makes glass read as glass. */
+@utility glass-sheen {
+  position: relative;
+  isolation: isolate;
+}
+
+.glass-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.08) 34%,
+    rgb(255 255 255 / 0) 62%
+  );
+  opacity: 0.85;
+}
+
+.dark .glass-sheen::before {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.04) 30%,
+    rgb(255 255 255 / 0) 60%
+  );
+  opacity: 0.9;
+}
+
+@utility ring-glass {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.45) inset,
+    0 6px 18px -10px rgb(16 24 40 / 0.5);
+}
+
+.dark .ring-glass {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12) inset,
+    0 8px 22px -12px rgb(0 0 0 / 0.9);
+}
+
+/* Soft scrollbars, macOS-like */
+@utility scrollbar-glass {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 120 130 / 0.35) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgb(120 120 130 / 0.3);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(120 120 130 / 0.5);
+  }
+}
+
+.dark .scrollbar-glass::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.18);
+}
+.dark .scrollbar-glass::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.3);
+}
+
+/* Prevent the app from feeling like a webpage */
+img,
+svg {
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
