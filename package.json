@@ -11,6 +11,10 @@
     "dev": "concurrently -k -n vite,electron -c cyan,magenta \"vite\" \"wait-on http://localhost:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
     "build": "tsc --noEmit && vite build",
     "start": "npm run build && electron .",
+    "gen:icon": "node build/make-icon.js",
+    "prebuild:win": "node build/make-icon.js",
+    "build:win": "npm run build && electron-builder --win --x64",
+    "pack:win": "npm run build && electron-builder --win --x64 --dir",
     "dist": "npm run build && electron-builder"
   },
   "dependencies": {
@@ -31,8 +35,10 @@
     "electron-builder": "^26.18.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.84.0",
+    "png-to-ico": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
@@ -41,6 +47,7 @@
   "build": {
     "appId": "com.liquidtodo.app",
     "productName": "Liquid Todo",
+    "copyright": "Copyright © 2026 Liquid Todo",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -50,11 +57,19 @@
       "electron/**/*",
       "package.json"
     ],
+    "asar": true,
     "win": {
       "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "target": [
         {
           "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
           "arch": [
             "x64"
           ]
@@ -63,8 +78,20 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Liquid Todo"
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Liquid Todo",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
     },
     "mac": {
       "icon": "build/icon.png",
