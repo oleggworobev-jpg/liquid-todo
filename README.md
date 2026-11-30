@@ -3,11 +3,17 @@
 A minimal task manager with an Apple "Liquid Glass" look, built with Electron,
 React 19, TypeScript and Tailwind CSS v4.
 
-![Liquid Todo in light mode](preview/light-tasks.png)
-
-| Empty state | Dark mode |
+| Tasks | Tasks in dark mode |
 | --- | --- |
-| ![Empty state](preview/light.png) | ![Dark mode](preview/dark-tasks.png) |
+| ![Liquid Todo in light mode](preview/light-tasks.png) | ![Liquid Todo in dark mode](preview/dark-tasks.png) |
+
+| Analytics | Analytics in dark mode |
+| --- | --- |
+| ![Time tracking analytics](preview/light-analytics.png) | ![Time tracking analytics in dark mode](preview/dark-analytics.png) |
+
+| Focus timer | Empty state |
+| --- | --- |
+| ![Pomodoro focus timer](preview/dark-focus.png) | ![Empty state](preview/light.png) |
 
 ## Features
 
@@ -81,7 +87,7 @@ src/
   lib/           storage bridge, task helpers, time/day keys, analytics, history
   index.css      Tailwind theme tokens and the glass utilities
 build/           app icons for electron-builder
-preview/         reference screenshots
+preview/         README screenshots and the capture harness (capture.js)
 ```
 
 ## Design notes
@@ -109,6 +115,7 @@ and cannot drift apart.
 | `npm run build` | Type-check with `tsc --noEmit`, then build to `dist/` |
 | `npm start` | Build and run the packaged-style app |
 | `npm run dist` | Build installers with electron-builder |
+| `npm run shots` | Re-render the README screenshots into `preview/` |
 
 ## License
 

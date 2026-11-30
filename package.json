@@ -15,7 +15,8 @@
     "prebuild:win": "node build/make-icon.js",
     "build:win": "npm run build && electron-builder --win --x64",
     "pack:win": "npm run build && electron-builder --win --x64 --dir",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "shots": "npm run build && electron preview/capture.js"
   },
   "dependencies": {
     "electron-store": "^8.2.0"
