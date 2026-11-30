@@ -1,7 +1,7 @@
 {
   "name": "liquid-todo",
   "productName": "Liquid Todo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A minimal Apple Liquid Glass task manager built with Electron, React, TypeScript and Tailwind CSS.",
   "main": "electron/main.js",
   "license": "MIT",

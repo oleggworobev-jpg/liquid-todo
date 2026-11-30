@@ -33,6 +33,9 @@ interface TaskListProps {
   onReorder: (activeId: string, overId: string) => void;
   onAddRequest: () => void;
   onFocus: (task: Task) => void;
+  onAddSubtask: (taskId: string, text: string) => void;
+  onToggleSubtask: (taskId: string, subtaskId: string) => void;
+  onRemoveSubtask: (taskId: string, subtaskId: string) => void;
   hasAnyTasks: boolean;
 }
 
@@ -48,6 +51,9 @@ export function TaskList({
   onReorder,
   onAddRequest,
   onFocus,
+  onAddSubtask,
+  onToggleSubtask,
+  onRemoveSubtask,
   hasAnyTasks,
 }: TaskListProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -106,6 +112,9 @@ export function TaskList({
                     onCommitEdit={onCommitEdit}
                     onCancelEdit={onCancelEdit}
                     onFocus={onFocus}
+                    onAddSubtask={onAddSubtask}
+                    onToggleSubtask={onToggleSubtask}
+                    onRemoveSubtask={onRemoveSubtask}
                   />
                 ))}
               </AnimatePresence>

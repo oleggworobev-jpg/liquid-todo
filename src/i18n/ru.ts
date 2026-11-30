@@ -77,6 +77,18 @@ export const ru = {
     delete: (title: string) => `Удалить «${title}»`,
   },
 
+  subtasks: {
+    expand: (n: number) => `Показать подзадачи (${n})`,
+    collapse: 'Скрыть подзадачи',
+    progress: (done: number, total: number) => `Выполнено ${done} из ${total}`,
+    addPlaceholder: 'Добавить подзадачу…',
+    addAria: 'Новая подзадача',
+    addHint: 'Enter — добавить',
+    toggle: (text: string) => `Переключить «${text}»`,
+    delete: (text: string) => `Удалить подзадачу «${text}»`,
+    empty: 'Пока нет подзадач',
+  },
+
   theme: {
     system: 'Системная тема',
     light: 'Светлая тема',

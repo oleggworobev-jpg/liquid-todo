@@ -1,4 +1,4 @@
-import type { Task } from '../types';
+import type { Subtask, Task } from '../types';
 
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -13,6 +13,15 @@ export function createTask(title: string): Task {
     title: title.trim(),
     completed: false,
     createdAt: Date.now(),
+    subtasks: [],
+  };
+}
+
+export function createSubtask(text: string): Subtask {
+  return {
+    id: createId(),
+    text: text.trim(),
+    completed: false,
   };
 }
 
@@ -34,8 +43,25 @@ export function normalizeTasks(value: unknown): Task[] {
         title,
         completed: Boolean(candidate.completed),
         createdAt: typeof candidate.createdAt === 'number' ? candidate.createdAt : Date.now(),
+        subtasks: normalizeSubtasks(candidate.subtasks),
       },
     ];
+  });
+}
+
+/** Subtasks saved by older versions do not exist; ones with broken shape are dropped. */
+function normalizeSubtasks(value: unknown): Subtask[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((entry): Subtask[] => {
+    if (typeof entry !== 'object' || entry === null) return [];
+    const candidate = entry as Partial<Subtask>;
+    if (typeof candidate.id !== 'string' || typeof candidate.text !== 'string') return [];
+
+    const text = candidate.text.trim();
+    if (!text) return [];
+
+    return [{ id: candidate.id, text, completed: Boolean(candidate.completed) }];
   });
 }
 
@@ -60,4 +86,13 @@ export function moveTask(tasks: Task[], activeId: string, overId: string): Task[
   const insertAt = from < over + 1 ? over + 1 : over;
   next.splice(insertAt, 0, moved);
   return next;
+}
+
+/** "1/3" style progress, or null when there is nothing to count. */
+export function subtaskProgress(task: Task): { done: number; total: number } | null {
+  if (task.subtasks.length === 0) return null;
+  return {
+    done: task.subtasks.filter((subtask) => subtask.completed).length,
+    total: task.subtasks.length,
+  };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { normalizeTasks } from '../lib/tasks';
+import { createSubtask, createTask, normalizeTasks } from '../lib/tasks';
 import { readStore, writeStore } from '../lib/storage';
 import type { Task } from '../types';
 
@@ -39,16 +39,7 @@ export function useTasks() {
     const trimmed = title.trim();
     if (!trimmed) return null;
 
-    const task: Task = {
-      id:
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
-      title: trimmed,
-      completed: false,
-      createdAt: Date.now(),
-    };
-
+    const task = createTask(trimmed);
     setTasks((current) => [task, ...current]);
     return task.id;
   }, []);
@@ -85,6 +76,49 @@ export function useTasks() {
     setTasks((current) => current.filter((task) => task.id !== id));
   }, []);
 
+  /* ---------------------------------------------------------------- */
+  /* Subtasks                                                          */
+  /* ---------------------------------------------------------------- */
+
+  /** Map over a single task without duplicating the filter logic four times. */
+  const mapTask = useCallback(
+    (id: string, update: (task: Task) => Task) => {
+      setTasks((current) => current.map((task) => (task.id === id ? update(task) : task)));
+    },
+    [],
+  );
+
+  const addSubtask = useCallback(
+    (taskId: string, text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      mapTask(taskId, (task) => ({ ...task, subtasks: [...task.subtasks, createSubtask(trimmed)] }));
+    },
+    [mapTask],
+  );
+
+  const toggleSubtask = useCallback(
+    (taskId: string, subtaskId: string) => {
+      mapTask(taskId, (task) => ({
+        ...task,
+        subtasks: task.subtasks.map((subtask) =>
+          subtask.id === subtaskId ? { ...subtask, completed: !subtask.completed } : subtask,
+        ),
+      }));
+    },
+    [mapTask],
+  );
+
+  const removeSubtask = useCallback(
+    (taskId: string, subtaskId: string) => {
+      mapTask(taskId, (task) => ({
+        ...task,
+        subtasks: task.subtasks.filter((subtask) => subtask.id !== subtaskId),
+      }));
+    },
+    [mapTask],
+  );
+
   const clearCompleted = useCallback(() => {
     setTasks((current) => current.filter((task) => !task.completed));
   }, []);
@@ -101,6 +135,9 @@ export function useTasks() {
     completeTask,
     updateTaskTitle,
     removeTask,
+    addSubtask,
+    toggleSubtask,
+    removeSubtask,
     clearCompleted,
     reorderTasks,
   };

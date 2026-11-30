@@ -24,6 +24,9 @@ export default function App() {
     completeTask,
     updateTaskTitle,
     removeTask,
+    addSubtask,
+    toggleSubtask,
+    removeSubtask,
     clearCompleted,
     reorderTasks,
   } = useTasks();
@@ -188,6 +191,9 @@ export default function App() {
                 onReorder={handleReorder}
                 onAddRequest={focusComposer}
                 onFocus={handleFocus}
+                onAddSubtask={addSubtask}
+                onToggleSubtask={toggleSubtask}
+                onRemoveSubtask={removeSubtask}
                 hasAnyTasks={tasks.length > 0}
               />
             ) : (
