@@ -15,6 +15,10 @@ const store = new Store({
     tasks: [],
     theme: 'system',
     windowBounds: { width: 480, height: 720 },
+    // In-flight pomodoro marker. `history` is deliberately left undefined: the
+    // renderer treats "no history yet" as version 0 and backfills completions
+    // from the tasks that already exist. A default here would skip that once.
+    activeSession: null,
   },
 });
 

@@ -75,6 +75,7 @@ export const ru = {
     focus: (title: string) => `Открыть таймер для «${title}»`,
     focusTitle: 'Таймер задачи',
     delete: (title: string) => `Удалить «${title}»`,
+    timeTracked: (duration: string) => `Затрачено времени: ${duration}`,
   },
 
   subtasks: {
@@ -96,11 +97,79 @@ export const ru = {
     switch: 'переключить',
   },
 
+  views: {
+    ariaLabel: 'Раздел приложения',
+    tasks: 'Задачи',
+    analytics: 'Аналитика',
+  },
+
+  analytics: {
+    ariaLabel: 'Аналитика по времени',
+    periods: {
+      ariaLabel: 'Период аналитики',
+      today: 'Сегодня',
+      week: 'Неделя',
+      month: 'Месяц',
+      all: 'Всё время',
+    },
+    cards: {
+      time: 'Потрачено',
+      completed: 'Выполнено',
+      avg: 'На задачу',
+      days: 'Дней с работой',
+      noTime: '—',
+      daysUnit: (active: number, total: number) => `${active} из ${total}`,
+    },
+    chart: {
+      ariaLabel: 'График активности',
+      time: 'Время',
+      tasks: 'Задачи',
+      empty: 'Нет данных за период',
+    },
+    top: {
+      title: 'Топ задач по времени',
+    },
+    journal: {
+      title: 'Журнал сессий',
+      manual: 'вручную',
+      live: 'сейчас',
+      remove: (title: string) => `Удалить запись «${title}»`,
+      daySummary: (time: string, done: number) =>
+        done > 0 ? `${time} · ${done} ${plural(done, 'задача', 'задачи', 'задач')}` : time,
+    },
+    emptyTitle: 'Пока нет данных',
+    emptyHint: 'Запустите помодоро на задаче или добавьте время вручную.',
+    addTime: 'Добавить время',
+    addTimeTitle: 'Добавить время вручную',
+    summary: (time: string, done: number) =>
+      done > 0 ? `${time} · ${done} ${plural(done, 'задача', 'задачи', 'задач')}` : time,
+  },
+
+  manual: {
+    ariaLabel: 'Ручная запись времени',
+    taskLabel: 'Задача',
+    customOption: 'Свободная запись',
+    titleLabel: 'Название',
+    titlePlaceholder: 'Например, созвон с клиентом',
+    minutesLabel: 'Минуты',
+    dateLabel: 'Дата',
+    submit: 'Добавить',
+    cancel: 'Отмена',
+    closeHint: 'Esc — закрыть',
+    hint: 'Время попадёт в выбранный день',
+    errors: {
+      title: 'Укажите название записи',
+      minutes: 'Укажите длительность больше нуля',
+      minutesMax: (max: number) => `Не больше ${max} минут в одной записи`,
+    },
+  },
+
   focus: {
     ariaLabel: 'Таймер задачи',
     session: 'Работа над задачей',
     remaining: 'осталось',
     paused: 'Пауза',
+    tracked: (duration: string) => `Уже затрачено: ${duration}`,
 
     tabs: {
       ariaLabel: 'Режим таймера',

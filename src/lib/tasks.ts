@@ -13,6 +13,7 @@ export function createTask(title: string): Task {
     title: title.trim(),
     completed: false,
     createdAt: Date.now(),
+    completedAt: null,
     subtasks: [],
   };
 }
@@ -37,12 +38,23 @@ export function normalizeTasks(value: unknown): Task[] {
     const title = candidate.title.trim();
     if (!title) return [];
 
+    const createdAt = typeof candidate.createdAt === 'number' ? candidate.createdAt : Date.now();
+    const completed = Boolean(candidate.completed);
+
     return [
       {
         id: candidate.id,
         title,
-        completed: Boolean(candidate.completed),
-        createdAt: typeof candidate.createdAt === 'number' ? candidate.createdAt : Date.now(),
+        completed,
+        createdAt,
+        // Tasks finished by older versions have no timestamp; `createdAt` is the
+        // closest honest approximation we have for their completion day.
+        completedAt:
+          typeof candidate.completedAt === 'number'
+            ? candidate.completedAt
+            : completed
+              ? createdAt
+              : null,
         subtasks: normalizeSubtasks(candidate.subtasks),
       },
     ];

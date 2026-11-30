@@ -25,6 +25,8 @@ interface TaskListProps {
   tasks: Task[];
   filter: TaskFilter;
   editingId: string | null;
+  trackedMs: (taskId: string) => number;
+  activeTaskId: string | null;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onStartEdit: (id: string) => void;
@@ -43,6 +45,8 @@ export function TaskList({
   tasks,
   filter,
   editingId,
+  trackedMs,
+  activeTaskId,
   onToggle,
   onDelete,
   onStartEdit,
@@ -106,6 +110,8 @@ export function TaskList({
                     key={task.id}
                     task={task}
                     isEditing={editingId === task.id}
+                    trackedMs={trackedMs(task.id)}
+                    isTracking={activeTaskId === task.id}
                     onToggle={onToggle}
                     onDelete={onDelete}
                     onStartEdit={onStartEdit}

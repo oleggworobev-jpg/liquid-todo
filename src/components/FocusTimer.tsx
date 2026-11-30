@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Clock, Pause, Play, TimerReset, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ru } from '../i18n/ru';
+import { formatDuration } from '../lib/time';
 import type { Task } from '../types';
 
 /* ------------------------------------------------------------------ */
@@ -25,6 +26,14 @@ interface FocusTimerProps {
   task: Task;
   onClose: () => void;
   onComplete: (id: string) => void;
+  /** Milliseconds already tracked for this task, shown as a subtitle. */
+  trackedMs?: number;
+  /** Called once when a session starts; the tracker opens a journal entry. */
+  onSessionStart: (task: Task) => void;
+  /** Called with a delta of *worked* milliseconds (breaks excluded). */
+  onSessionWork: (taskId: string, ms: number) => void;
+  /** Called when the overlay closes for good: commits *this* task's span. */
+  onSessionEnd: (taskId: string) => void;
 }
 
 function formatTime(ms: number): string {
@@ -68,7 +77,15 @@ function ringPalette(phase: Phase, finished: boolean) {
  * than to the number of ticks, so throttled intervals (background window,
  * busy main thread) can never make the timer drift.
  */
-export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
+export function FocusTimer({
+  task,
+  onClose,
+  onComplete,
+  trackedMs = 0,
+  onSessionStart,
+  onSessionWork,
+  onSessionEnd,
+}: FocusTimerProps) {
   const reduceMotion = useReducedMotion();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const minutesRef = useRef<HTMLInputElement>(null);
@@ -97,8 +114,20 @@ export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
   /* ---------------------------------------------------------------- */
   /* Countdown                                                         */
   /* ---------------------------------------------------------------- */
+  // Callbacks live in refs so the countdown interval never restarts (which
+  // would reset its `last` anchor) just because a parent re-rendered.
+  const progressRef = useRef({ onSessionWork });
+  progressRef.current = { onSessionWork };
+
+  /** Worked milliseconds not yet reported to the tracker. */
+  const pendingRef = useRef(0);
+  const FLUSH_MS = 15_000;
+
   useEffect(() => {
     if (stage !== 'running' || !running) return;
+
+    // Break phases and pauses produce no work; only real work is journaled.
+    const countsAsWork = mode === 'simple' || phase === 'work';
 
     let last = performance.now();
     const id = window.setInterval(() => {
@@ -108,10 +137,26 @@ export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
       const delta = Math.max(0, now - last);
       last = now;
       setRemaining((current) => Math.max(0, current - delta));
+
+      // A delta this large means the machine slept; it is not work.
+      if (!countsAsWork || delta > 5 * 60_000) return;
+
+      pendingRef.current += delta;
+      if (pendingRef.current >= FLUSH_MS) {
+        progressRef.current.onSessionWork(task.id, pendingRef.current);
+        pendingRef.current = 0;
+      }
     }, 200);
 
-    return () => window.clearInterval(id);
-  }, [stage, running, phase]);
+    return () => {
+      window.clearInterval(id);
+      // Pausing or changing phase must not drop the tail of already-done work.
+      if (pendingRef.current > 0) {
+        progressRef.current.onSessionWork(task.id, pendingRef.current);
+        pendingRef.current = 0;
+      }
+    };
+  }, [stage, running, phase, mode, task.id]);
 
   // When a segment runs out: the simple timer stops, the interval cycle rolls
   // straight into the next phase without any user interaction.
@@ -147,7 +192,45 @@ export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
     setShowHint(true);
   }, [stage, mode]);
 
-  const handleClose = useCallback(() => onClose(), [onClose]);
+  const handleClose = useCallback(() => {
+    // Hand over the tail (up to one flush interval) before the parent closes
+    // the session, otherwise those seconds would be dropped.
+    if (pendingRef.current > 0) {
+      progressRef.current.onSessionWork(task.id, pendingRef.current);
+      pendingRef.current = 0;
+    }
+    onClose();
+  }, [onClose, task.id]);
+
+  /* ---------------------------------------------------------------- */
+  /* Journal hooks                                                     */
+  /* ---------------------------------------------------------------- */
+  // Entering the running stage opens a session exactly once. Leaving it (mode
+  // switch) closes the session so the next run starts fresh.
+  const openRef = useRef(false);
+  const sessionCallbacks = useRef({ onSessionStart, onSessionEnd });
+  sessionCallbacks.current = { onSessionStart, onSessionEnd };
+
+  const endSession = useCallback(() => {
+    if (!openRef.current) return;
+    openRef.current = false;
+    sessionCallbacks.current.onSessionEnd(task.id);
+  }, [task.id]);
+
+  useEffect(() => {
+    if (stage !== 'running') {
+      endSession();
+      return;
+    }
+    if (openRef.current) return;
+    openRef.current = true;
+    sessionCallbacks.current.onSessionStart(task);
+  }, [stage, task, endSession]);
+
+  // Closing the overlay is committed by the parent (`onClose` → tracker.stop).
+  // Deliberately no unmount handler here: React StrictMode remounts monted
+  // effects in development, and a "close on unmount" would end a session that
+  // had just been opened.
 
   // Esc cancels the session, just like the X button.
   useEffect(() => {
@@ -235,6 +318,12 @@ export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
   };
 
   const handleComplete = () => {
+    // Same tail flush as `handleClose`: completion must not lose the last
+    // partial interval before the session is committed.
+    if (pendingRef.current > 0) {
+      progressRef.current.onSessionWork(task.id, pendingRef.current);
+      pendingRef.current = 0;
+    }
     onComplete(task.id);
     onClose();
   };
@@ -476,6 +565,11 @@ export function FocusTimer({ task, onClose, onComplete }: FocusTimerProps) {
           <h2 className="mt-1 line-clamp-2 break-words text-[clamp(15px,2.7vh,20px)] font-semibold leading-snug tracking-[-0.01em] text-black/85 dark:text-white/90">
             {task.title}
           </h2>
+          {trackedMs > 0 && (
+            <p className="mt-1 text-[10.5px] font-medium tabular-nums text-black/35 dark:text-white/35">
+              {ru.focus.tracked(formatDuration(trackedMs))}
+            </p>
+          )}
         </div>
 
         {/* Setup only: the user picks the duration before pressing Start. */}

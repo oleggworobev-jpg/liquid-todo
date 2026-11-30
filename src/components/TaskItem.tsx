@@ -9,10 +9,13 @@ import type { Task } from '../types';
 import { GlassCheckbox } from './GlassCheckbox';
 import { GripIcon, TrashIcon } from './Icons';
 import { SubtaskList } from './SubtaskList';
+import { TaskTimeBadge } from './TaskTimeBadge';
 
 interface TaskItemProps {
   task: Task;
   isEditing: boolean;
+  trackedMs: number;
+  isTracking: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onStartEdit: (id: string) => void;
@@ -34,6 +37,8 @@ interface TaskItemProps {
 export function TaskItem({
   task,
   isEditing,
+  trackedMs,
+  isTracking,
   onToggle,
   onDelete,
   onStartEdit,
@@ -111,7 +116,8 @@ export function TaskItem({
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 26, scale: 0.96 }}
         transition={{ type: 'spring', stiffness: 430, damping: 34 }}
         className={[
-          'glass-soft glass-sheen group relative isolate flex items-start gap-2.5 rounded-2xl px-3 py-3',          'transition-[background-color,box-shadow] duration-200',
+          'glass-soft glass-sheen group relative isolate flex items-start gap-2.5 rounded-2xl px-3 py-3',
+          'transition-[background-color,box-shadow] duration-200',
           isDragging
             ? 'z-20 cursor-grabbing opacity-70'
             : 'cursor-grab hover:bg-white/65 dark:hover:bg-white/[0.1]',
@@ -138,7 +144,7 @@ export function TaskItem({
               />
             </div>
 
-            <div className="min-w-0 flex-1 self-center">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1 self-center">
               {isEditing ? (
                 <textarea
                   ref={inputRef}
@@ -173,6 +179,14 @@ export function TaskItem({
                 >
                   {task.title}
                 </p>
+              )}
+
+              {/* Tracked time: read-only, derived from the journal. Stacked under
+                  the title so a long title keeps the full row width. */}
+              {trackedMs > 0 && (
+                <div className="min-w-0">
+                  <TaskTimeBadge ms={trackedMs} running={isTracking} />
+                </div>
               )}
             </div>
 

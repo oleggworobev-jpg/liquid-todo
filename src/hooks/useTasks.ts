@@ -46,7 +46,11 @@ export function useTasks() {
 
   const toggleTask = useCallback((id: string) => {
     setTasks((current) =>
-      current.map((task) => (task.id === id ? { ...task, completed: !task.completed } : task)),
+      current.map((task) => {
+        if (task.id !== id) return task;
+        const completed = !task.completed;
+        return { ...task, completed, completedAt: completed ? Date.now() : null };
+      }),
     );
   }, []);
 
@@ -56,7 +60,11 @@ export function useTasks() {
    */
   const completeTask = useCallback((id: string) => {
     setTasks((current) =>
-      current.map((task) => (task.id === id ? { ...task, completed: true } : task)),
+      current.map((task) =>
+        task.id === id && !task.completed
+          ? { ...task, completed: true, completedAt: Date.now() }
+          : task,
+      ),
     );
   }, []);
 
